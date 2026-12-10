@@ -1,8 +1,14 @@
 import crypto from "node:crypto";
 
-const ghlEd25519PublicKey = `-----BEGIN PUBLIC KEY-----
+const ghlEd25519PublicKeys = [
+  // Keep the current key until HighLevel completes the December 21, 2026 rotation.
+  `-----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEAi2HR1srL4o18O8BRa7gVJY7G7bupbN3H9AwJrHCDiOg=
------END PUBLIC KEY-----`;
+-----END PUBLIC KEY-----`,
+  `-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAzhX2Zu2n99HuGVhwjXS13e9gkypdaI/p6YN8XLpFLOY=
+-----END PUBLIC KEY-----`
+];
 
 const ghlLegacyRsaPublicKey = `-----BEGIN PUBLIC KEY-----
 MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAokvo/r9tVgcfZ5DysOSC
@@ -67,11 +73,10 @@ export function verifyGhlEd25519Signature(input: {
       return false;
     }
 
-    return verifyEd25519Signature({
-      rawBody: input.rawBody,
-      signature: input.ghlSignature,
-      publicKey: ghlEd25519PublicKey
-    });
+    const signature = input.ghlSignature;
+    return ghlEd25519PublicKeys.some((publicKey) =>
+      verifyEd25519Signature({ rawBody: input.rawBody, signature, publicKey })
+    );
   } catch {
     return false;
   }
