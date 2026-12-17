@@ -125,8 +125,7 @@ Unless a task grants less authority, Level 3 permits the agent to:
 
 Level 3 does not permit the agent to:
 
-- Merge a pull request.
-- Deploy to Railway or any other environment.
+- Merge a pull request or deploy, except under the scoped LINE Connect release authorization below.
 - Change production environment variables or configuration.
 - Execute production database migrations.
 - Access customer or other production data.
@@ -146,7 +145,17 @@ Level 3 does not permit the agent to:
 - Stop when provider documentation is insufficient to establish a safe contract.
 - Stop when a database schema change becomes necessary and report the required decision instead of changing the schema.
 - Stop when the task expands significantly beyond its approved scope.
-- Never merge or deploy automatically.
+- Never merge or deploy automatically except under the scoped LINE Connect release authorization below.
+
+## Scoped LINE Connect release authorization
+
+For LINE Connect maintenance only, the repository owner may authorize the release scope up front. The agent owns technical review; the owner does not have to review code, mark the pull request ready, or give a second release approval if all the following are true:
+
+- The change is confined to the owner-approved scope, the exact candidate commit and base are recorded, and the agent has reviewed the full candidate diff. Revalidate if either changes.
+- The owner has confirmed functional acceptance of that candidate in a test environment. The agent has independently verified the same candidate, including the relevant LINE flows, and all required CI and repository checks have passed. Old-production results do not qualify. If the candidate cannot be tested before release, stop rather than treat old-version tests as equivalent.
+- The release uses the repository's normal protected merge and deployment path. Do not disable checks, override required approvals, force-push, or use raw production credentials. Record the evidence and rollback plan before release and verify the deployed version and permitted health checks afterward.
+
+This is a narrow exception to the merge/deploy and production-access stop rules for the authorized release operation only. It does not authorize production configuration or permission changes, database migrations, customer-data access, live message sends, release-process or safeguard changes, other projects, or work beyond the approved scope. If evidence is missing or the scope changes, stop and ask the owner.
 
 ## Coding workflow
 
